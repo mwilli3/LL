@@ -100,6 +100,10 @@ function BreathTimer({ practice, onDone }) {
 }
 
 
+// BdyAlign recommendations stay hidden until the LoveLarice list reaches 200.
+// Before setting this to true: check the RECS copy against approved Claim Cards
+// and add the FDA disclaimer next to the recommendation.
+const SHOW_BDYALIGN = false;
 const RECS = {
   sympathetic_activation: { product:"Nervous System Bundle", desc:"Your analysis surfaced a pattern of sympathetic activation without adequate recovery support. Magnesium glycinate supports the parasympathetic recovery pathways your nervous system relies on, while Ashwagandha may help modulate the HPA axis response driving your chronic activation.", price:"$45.99", url:"https://bdyalign.com/products/ns-bundle" },
   sleep_disruption: { product:"Pure Magnesium Power", desc:"Your regulation data shows a pattern connected to sleep disruption. Magnesium is involved in over 300 enzymatic processes, including those that support the transition from sympathetic to parasympathetic dominance at the end of the day.", price:"$26.99", url:"https://bdyalign.com/products/magnesium-glycinate" },
@@ -133,7 +137,7 @@ export default function App() {
     paragraphs: [
       "Your check-ins from the last 14 days you logged, including your ratings, stress cycle notes and journal entries, will be sent to Anthropic for pattern analysis.",
       "Your email goes to our server to confirm your purchase. It is not sent to Anthropic. If you typed a name or a private detail in an entry, it will be included, so edit it first if you would rather not send it.",
-      "Anthropic does not train models on this data. They may retain it for up to 30 days for abuse monitoring. We're currently pursuing a Zero Data Retention agreement that would eliminate this 30-day window.",
+      "Anthropic does not train models on this data. They may retain it for up to 30 days for abuse monitoring.",
     ],
     privacyUrl: "https://lovelarice.com/pages/apps-privacy-policy",
   });
@@ -218,7 +222,7 @@ export default function App() {
   };
 
   // Map v2 themeId (kebab-case) -> RECS key (snake_case) for the rec card.
-  const aiRec = insight && insight.type !== "insufficient" && insight.themeId
+  const aiRec = SHOW_BDYALIGN && insight && insight.type !== "insufficient" && insight.themeId
     ? RECS[insight.themeId.replace(/-/g, "_")] || null
     : null;
 

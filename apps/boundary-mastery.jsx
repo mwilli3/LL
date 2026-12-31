@@ -52,6 +52,10 @@ function getDayNum(d){if(!d.startDate)return 0;return Math.min(Math.floor((new D
 function getWeek(dn){return Math.min(Math.ceil(dn/7),4);}
 
 
+// BdyAlign recommendations stay hidden until the LoveLarice list reaches 200.
+// Before setting this to true: check the RECS copy against approved Claim Cards
+// and add the FDA disclaimer next to the recommendation.
+const SHOW_BDYALIGN = false;
 const RECS = {
   chronic_depletion: { product:"Nervous System Bundle", desc:"Your boundary and energy data shows a depletion pattern — giving consistently more than you receive. The Nervous System Bundle pairs Magnesium (parasympathetic support) with Ashwagandha (HPA axis modulation) to address the physiological cost of chronic overextension.", price:"$45.99", url:"https://bdyalign.com/products/ns-bundle" },
   fawn_activation: { product:"Ashwagandha", desc:"Your journal patterns suggest the fawn response is still activating regularly. Ashwagandha is classified as an adaptogen — research suggests it may help modulate the cortisol spikes that fire when your nervous system interprets boundary-setting as a threat.", price:"$23.99", url:"https://bdyalign.com/products/ashwagandha" },
@@ -84,7 +88,7 @@ export default function App() {
     paragraphs: [
       "Your journal answers and energy ratings from the last 14 days you logged will be sent to Anthropic for pattern analysis.",
       "Your email goes to our server to confirm your purchase. It is not sent to Anthropic. If you typed a name or a private detail in an entry, it will be included, so edit it first if you would rather not send it.",
-      "Anthropic does not train models on this data. They may retain it for up to 30 days for abuse monitoring. We're currently pursuing a Zero Data Retention agreement that would eliminate this 30-day window.",
+      "Anthropic does not train models on this data. They may retain it for up to 30 days for abuse monitoring.",
     ],
     privacyUrl: "https://lovelarice.com/pages/apps-privacy-policy",
   });
@@ -158,7 +162,7 @@ export default function App() {
   };
 
   // Map v2 themeId (kebab-case) -> RECS key (snake_case) for the rec card.
-  const aiRec = insight && insight.type !== "insufficient" && insight.themeId
+  const aiRec = SHOW_BDYALIGN && insight && insight.type !== "insufficient" && insight.themeId
     ? RECS[insight.themeId.replace(/-/g, "_")] || null
     : null;
 

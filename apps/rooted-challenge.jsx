@@ -68,6 +68,10 @@ function get30(data) { const t={hydration:0,sleep:0,movement:0,nourish:0}; Objec
 function getWeekTotals(data,wk) { const s=(wk-1)*7+1,e=wk===4?30:wk*7,t={hydration:0,sleep:0,movement:0,nourish:0}; if(!data.startDate)return t; const st=new Date(data.startDate+"T12:00:00"); for(let i=s;i<=e;i++){const d=new Date(st);d.setDate(d.getDate()+(i-1));const ds=d.toISOString().slice(0,10);const en=data.days?.[ds];if(en){if(en.hydration)t.hydration++;if(en.sleep)t.sleep++;if(en.movement)t.movement++;if(en.nourish)t.nourish++;}} return t; }
 
 
+// BdyAlign recommendations stay hidden until the LoveLarice list reaches 200.
+// Before setting this to true: check the RECS copy against approved Claim Cards
+// and add the FDA disclaimer next to the recommendation.
+const SHOW_BDYALIGN = false;
 const RECS = {
   consistency_gap: { product:"Resveratrol", desc:"Your foundation data shows the consistency pattern that defines the Rooted archetype. Resveratrol is the cellular maintenance layer of the Rooted practice — a long-game supplement for the long-game woman. Research suggests it may support cellular resilience, measured in biomarkers over months.", price:"$25.99", url:"https://bdyalign.com/products/resveratrol" },
   energy_depletion: { product:"Ashwagandha", desc:"Your tracking data suggests energy patterns that dip when your foundations slip. Ashwagandha is classified as an adaptogen — research suggests it may help modulate cortisol and support sustained energy through periods of stress and inconsistency.", price:"$23.99", url:"https://bdyalign.com/products/ashwagandha" },
@@ -113,7 +117,7 @@ export default function App() {
     paragraphs: [
       "Your check-ins from the last 14 days you logged, including anything you wrote under \"What I noticed,\" will be sent to Anthropic for pattern analysis.",
       "Your email goes to our server to confirm your purchase. It is not sent to Anthropic. If you typed a name or a private detail in an entry, it will be included, so edit it first if you would rather not send it.",
-      "Anthropic does not train models on this data. They may retain it for up to 30 days for abuse monitoring. We're currently pursuing a Zero Data Retention agreement that would eliminate this 30-day window.",
+      "Anthropic does not train models on this data. They may retain it for up to 30 days for abuse monitoring.",
     ],
     privacyUrl: "https://lovelarice.com/pages/apps-privacy-policy",
   });
@@ -181,7 +185,7 @@ export default function App() {
   };
 
   // Map v2 themeId (kebab-case) -> RECS key (snake_case) for the rec card.
-  const aiRec = insight && insight.type !== "insufficient" && insight.themeId
+  const aiRec = SHOW_BDYALIGN && insight && insight.type !== "insufficient" && insight.themeId
     ? RECS[insight.themeId.replace(/-/g, "_")] || null
     : null;
 
