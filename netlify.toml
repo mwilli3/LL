@@ -6,6 +6,29 @@
 [functions]
   node_bundler = "esbuild"
 
+# First-party routes for signups (Klaviyo) and quiz analytics (PostHog).
+# Many browsers block those hosts directly, which lost signups silently.
+[[redirects]]
+  from = "/ll/signup"
+  to = "https://a.klaviyo.com/client/subscriptions/"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/ll/a/static/*"
+  to = "https://us-assets.i.posthog.com/static/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/ll/a/array/*"
+  to = "https://us-assets.i.posthog.com/array/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/ll/a/*"
+  to = "https://us.i.posthog.com/:splat"
+  status = 200
+  force = true
+
 # Clean paths -> built HTML (200 = rewrite, URL stays clean)
 [[redirects]]
   from = "/calm"

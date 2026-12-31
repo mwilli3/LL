@@ -2,8 +2,9 @@ import { useState, useEffect, useRef } from "react";
 import {
   trackQuizStarted, trackQuestionAnswered, trackQuizCompleted, trackEmailCaptured,
   trackResultsViewed, trackOfferBlockViewed, trackCheckoutOpened, trackProfileExpanded,
-  trackBdyAlignClicked,
+  trackBdyAlignClicked, trackSignupSaved, trackSignupFailed,
 } from "./analytics.js";
+import { subscribe } from "./subscribe.js";
 
 /* ─────────────────────────────────────────────────────────────
    LoveLarice Archetype Quiz
@@ -176,6 +177,7 @@ export default function App() {
   const [res, setRes] = useState(null);
   const [ld, setLd] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [signup, setSignup] = useState("idle"); // idle | saving | saved | failed
   const ref = useRef(null);
   const offerRef = useRef(null);
 
@@ -256,6 +258,19 @@ export default function App() {
     }, 1500);
   };
 
+  // Save to the archetype-routed Klaviyo list. The result shows right away; the
+  // footer only promises the welcome emails once Klaviyo has accepted the signup.
+  const saveSignup = async (address) => {
+    const KLAVIYO_LIST_BY_ARCHETYPE = { reg: "XpHLZZ", root: "WZKZmK", rec: "RdVj9G" };
+    setSignup("saving");
+    const r = await subscribe({
+      email: address, listId: KLAVIYO_LIST_BY_ARCHETYPE[res], source: "quiz",
+      properties: { archetype: res, archetype_name: ARCH[res].name, pillar: ARCH[res].pillar },
+    });
+    setSignup(r.ok ? "saved" : "failed");
+    if (r.ok) trackSignupSaved(res, r.via); else trackSignupFailed(res, r.status);
+  };
+
   // Email captured at peak intent, right before the reveal.
   const reveal = () => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setErr("Please enter a valid email address."); return; }
@@ -263,27 +278,8 @@ export default function App() {
     const e = email.trim();
     trackEmailCaptured(res);
 
-    // Subscribe to the archetype-routed Klaviyo list (single opt-in if the
-    // list is set that way). Public company_id via env; if unset, skip.
-    const KLAVIYO_LIST_BY_ARCHETYPE = { reg: "XpHLZZ", root: "WZKZmK", rec: "RdVj9G" };
     const klaviyoKey = import.meta.env.VITE_KLAVIYO_PUBLIC_KEY;
-    const listId = KLAVIYO_LIST_BY_ARCHETYPE[res];
-    if (klaviyoKey && listId) {
-      fetch(`https://a.klaviyo.com/client/subscriptions/?company_id=${encodeURIComponent(klaviyoKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "revision": "2024-10-15" },
-        body: JSON.stringify({
-          data: {
-            type: "subscription",
-            attributes: {
-              profile: { data: { type: "profile", attributes: { email: e, properties: { source_app: "quiz", archetype: res, archetype_name: ARCH[res].name, pillar: ARCH[res].pillar } } } },
-              custom_source: "quiz",
-            },
-            relationships: { list: { data: { type: "list", id: listId } } },
-          },
-        }),
-      }).catch(() => {});
-    }
+    saveSignup(e);
 
     // Keep the legacy event call so any existing Klaviyo flow triggered on
     // "Archetype Revealed" continues to fire. Token still uses the placeholder
@@ -1108,14 +1104,29 @@ export default function App() {
             borderTop: `1px solid ${T.taupe}55`,
             animation: `up 700ms ${EASE_OUT_QUART} 520ms both`,
           }}>
-            <p style={{
-              fontFamily: H, fontStyle: "italic", fontSize: 16,
-              color: T.darkBrown, fontWeight: 400, lineHeight: 1.6,
-            }}>
-              Your welcome sequence is on its way to <span style={{
-                fontStyle: "normal", fontWeight: 500, color: T.warmBrown,
-              }}>{email}</span>
-            </p>
+            <div role="status" aria-live="polite">
+              <p style={{
+                fontFamily: H, fontStyle: "italic", fontSize: 16,
+                color: T.darkBrown, fontWeight: 400, lineHeight: 1.6,
+              }}>
+                {signup === "saved" && <>Your welcome sequence is on its way to <span style={{
+                  fontStyle: "normal", fontWeight: 500, color: T.warmBrown,
+                }}>{email}</span></>}
+                {signup === "saving" && "Saving your email…"}
+                {signup === "failed" && "We couldn’t save your email, so your welcome emails won’t arrive yet."}
+              </p>
+              {signup === "failed" && (
+                <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 12, marginTop: 16 }}>
+                  {[["Try again", () => saveSignup(email.trim())], ["Change my email", () => setV("email")]].map(([label, fn]) => (
+                    <button key={label} type="button" onClick={fn} style={{
+                      padding: "12px 20px", fontFamily: F, fontSize: 12, fontWeight: 500,
+                      letterSpacing: "0.12em", textTransform: "uppercase",
+                      color: a.c, background: "transparent", border: `1px solid ${a.c}66`, cursor: "pointer",
+                    }}>{label}</button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <div style={{ width: 32, height: 1, background: T.gold, margin: "26px auto" }} />
 

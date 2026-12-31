@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { subscribe } from "./subscribe.js";
 
 /**
  * EmailGate — styled hard gate for the free apps.
@@ -17,41 +18,11 @@ const B = {
 };
 const F = "'Outfit', sans-serif";
 const H = "'Cormorant Garamond', serif";
-const KLAVIYO_PUBLIC_KEY = import.meta.env.VITE_KLAVIYO_PUBLIC_KEY;
 
 const STORAGE_KEY = (source) => `larice_email_${source}`;
 
 export function hasEmail(source) {
   try { return !!localStorage.getItem(STORAGE_KEY(source)); } catch { return false; }
-}
-
-async function subscribe({ email, listId, source }) {
-  if (!KLAVIYO_PUBLIC_KEY) {
-    console.warn("[EmailGate] VITE_KLAVIYO_PUBLIC_KEY not set — granting access without subscribing.");
-    return { ok: true, configured: false };
-  }
-  const url = `https://a.klaviyo.com/client/subscriptions/?company_id=${encodeURIComponent(KLAVIYO_PUBLIC_KEY)}`;
-  const body = {
-    data: {
-      type: "subscription",
-      attributes: {
-        profile: { data: { type: "profile", attributes: { email, properties: { source_app: source } } } },
-        custom_source: source,
-      },
-      relationships: { list: { data: { type: "list", id: listId } } },
-    },
-  };
-  try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "revision": "2024-10-15" },
-      body: JSON.stringify(body),
-    });
-    // Klaviyo returns 202 Accepted on success; any 2xx counts.
-    return { ok: res.ok || res.status === 202, configured: true, status: res.status };
-  } catch {
-    return { ok: false, configured: true, status: 0 };
-  }
 }
 
 export default function EmailGate({ listId, source, accent = "#3A2018", title, subtitle, onCaptured }) {
@@ -64,13 +35,16 @@ export default function EmailGate({ listId, source, accent = "#3A2018", title, s
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { setErr("Please enter a valid email address."); return; }
     setLoading(true); setErr("");
     const result = await subscribe({ email: e, listId, source });
-    if (result.ok) {
+    // A missing key is our config gap, not the visitor's problem: let them in.
+    if (result.ok || !result.configured) {
       try { localStorage.setItem(STORAGE_KEY(source), e); } catch {}
       onCaptured(e);
       return;
     }
     setLoading(false);
-    setErr("Something went wrong. Please try again.");
+    setErr(result.status === 400
+      ? "That email didn’t go through. Please check it and try again."
+      : "We couldn’t save your email. Please check your connection and try again.");
   };
 
   return (

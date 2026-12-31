@@ -4,13 +4,15 @@
 // initialized once from src/quiz/main.jsx.
 //
 // Key is read from the Vite env var VITE_POSTHOG_KEY (set in Netlify) so no key
-// is committed. Optional: VITE_POSTHOG_HOST (defaults to US cloud).
+// is committed. Optional: VITE_POSTHOG_HOST (defaults to /ll/a, our own domain).
 //
 // EVENTS:
 //   quiz_started            → quiz app mounts
 //   quiz_question_answered  → each question completed (per-question dropoff)
 //   quiz_completed          → all questions answered (before email gate)
 //   email_captured          → email gate submitted (THE conversion event; no email sent to PostHog)
+//   signup_saved            → Klaviyo accepted the signup (via: site | direct)
+//   signup_failed           → every attempt failed; visitor sees a retry
 //   results_page_viewed     → archetype reveal displays
 //   offer_block_viewed      → paid-app offer scrolls into viewport (once)
 //   checkout_opened         → cart/checkout CTA clicked
@@ -21,7 +23,14 @@
 import posthog from "posthog-js";
 
 const POSTHOG_API_KEY = import.meta.env.VITE_POSTHOG_KEY;
-const POSTHOG_HOST = import.meta.env.VITE_POSTHOG_HOST || "https://us.i.posthog.com";
+// Sent through our own domain (/ll/a, rewritten to PostHog in netlify.toml) so fewer
+// visits go uncounted. VITE_POSTHOG_HOST still overrides it.
+const POSTHOG_HOST = import.meta.env.VITE_POSTHOG_HOST || "/ll/a";
+
+// Visitors who ask not to be tracked are never tracked, whatever the route.
+const optedOut = () =>
+  typeof navigator !== "undefined" &&
+  (navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true);
 
 let initialized = false;
 
@@ -32,14 +41,13 @@ export function initAnalytics() {
     console.warn("[PostHog] VITE_POSTHOG_KEY not set — analytics disabled.");
     return;
   }
+  if (optedOut()) return;
   posthog.init(POSTHOG_API_KEY, {
-    api_host: POSTHOG_HOST,
+    api_host: POSTHOG_HOST.startsWith("/") ? window.location.origin + POSTHOG_HOST : POSTHOG_HOST,
+    ui_host: "https://us.posthog.com",
     autocapture: false,
     capture_pageview: false,
     persistence: "localStorage",
-    loaded: (ph) => {
-      if (navigator.doNotTrack === "1") ph.opt_out_capturing();
-    },
   });
   initialized = true;
 }
@@ -73,6 +81,14 @@ export function trackEmailCaptured(archetype) {
   try {
     if (initialized) posthog.setPersonProperties({ archetype });
   } catch (err) { /* non-critical */ }
+}
+
+// Whether Klaviyo accepted the signup. No email is sent here either.
+export function trackSignupSaved(archetype, via) {
+  safeCapture("signup_saved", { archetype, via });
+}
+export function trackSignupFailed(archetype, status) {
+  safeCapture("signup_failed", { archetype, status });
 }
 
 export function trackResultsViewed(archetype) {

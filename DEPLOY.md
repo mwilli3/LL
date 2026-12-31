@@ -40,8 +40,11 @@ purchase check and redirect non-buyers to the product page.
    - `VITE_KLAVIYO_PUBLIC_KEY` — Klaviyo **public** company_id (e.g. `abc123`).
      **Build-time** var. Used by the free-app email gate (`apps/email-gate.jsx`) and
      by the quiz reveal to call Klaviyo Client Subscriptions. If unset, the gate
-     grants access without subscribing (logged warning); the quiz silently skips
-     the list subscribe.
+     grants access without subscribing (logged warning); the quiz tells the visitor
+     the email wasn't saved.
+   - Signups (`apps/subscribe.js`) and quiz analytics go through our own domain via the
+     `/ll/*` rewrites in `netlify.toml`, because browsers often block the vendor hosts.
+     Leave `VITE_POSTHOG_HOST` unset to use the rewrite.
 
    **Klaviyo list mapping** (per-app archetype lists, single opt-in):
    | App / Route | Source tag | Klaviyo list ID |
