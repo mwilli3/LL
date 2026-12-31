@@ -98,7 +98,7 @@ export function trackOfferBlockViewed(element, archetype) {
 }
 
 export function trackCheckoutOpened(archetype) {
-  safeCapture("checkout_opened", { archetype, product: "paid_app", discount: "ARCHETYPE10" });
+  safeCapture("checkout_opened", { archetype, product: "paid_app", discount: null });
 }
 
 // Cross-brand BdyAlign supplement CTA on the quiz results page. Separate from

@@ -62,6 +62,10 @@ const Logo = ({ w = 460 }) => (
 );
 
 /* Copy: every em dash collapsed to comma/colon/period per impeccable rules. */
+/* BdyAlign offers are paused until the LoveLarice list reaches 200.
+   Set to true to show the supplement section again (FDA disclaimer included). */
+const SHOW_BDYALIGN = false;
+
 const QS = [
   { q: "When you think about your wellness, which word feels most true?", a: [
     { t: "Scattered.", k: "reg" },
@@ -102,8 +106,8 @@ const ARCH = {
     name: "The Regulator", italic: "Regulator", pillar: "Regulated Living",
     c: T.reg,
     id: "The woman who chooses intentional calm over reactive chaos. She is not immune to stress; she has built the tools to move through it without being consumed by it.",
-    now: "Living on autopilot. Chronically reactive, snapping at people she loves, shutting down under pressure, or swinging between anxious hyperactivity and total collapse.",
-    pattern: "Your primary dysregulation pattern is chronic sympathetic activation without parasympathetic recovery. You can function at high capacity, which is exactly why this pattern goes unnoticed until burnout, insomnia, or an unexpected emotional collapse forces the issue. The work is not learning to calm down. It is teaching your nervous system that it is safe to actually rest.",
+    now: "You may feel like you’re on autopilot: quick to snap, shutting down under pressure, or going until you crash.",
+    pattern: "Your answers fit a pattern of staying in readiness. It’s a pattern, not a flaw. Research suggests that when stress stays on without enough recovery, the body may have a harder time settling. This quiz is for self-awareness. It isn’t a diagnosis.",
     offer: { name: "Regulation Mastery Kit", desc: "AI-guided analysis of your specific regulation patterns, a 30-day downregulation protocol with four interactive breathing practices, window-of-tolerance tracking, and a stress-cycle completion system built for high-capacity nervous systems that do not respond to generic relaxation advice." },
     old: ["This is just who I am.", "I perform better under pressure.", "I don’t have time to slow down."],
     nw: ["Peace is power.", "Regulation is not weakness; it is the foundation of everything.", "My calm is contagious."],
@@ -122,7 +126,7 @@ const ARCH = {
     c: T.root,
     id: "The woman who builds health that lasts. She is not chasing the next program; she is cultivating it. Slowly, deliberately, with evidence at her back.",
     now: "Frustrated and defeated by wellness culture. Significant money and energy spent on programs that promised results and delivered nothing lasting.",
-    pattern: "Your primary pattern is the start-stop cycle. You begin strong, build momentum for ten to fourteen days, then something disrupts the rhythm and the whole system collapses. This is not a discipline failure. It is an identity gap. You have not yet built enough evidence that you are someone who follows through, so every disruption triggers the old story. The work is not finding the right program. It is building a streak long enough that consistency becomes who you are.",
+    pattern: "Your answers fit a start-stop pattern. You begin strong, then something disrupts the rhythm and the routine falls away. It’s a pattern, not a discipline failure. This quiz is for self-awareness. It isn’t a diagnosis.",
     offer: { name: "Rooted Reset Challenge Kit", desc: "AI-powered foundation audit of your specific tracking data, a 30-day system with miss-recovery protocol, identity prompts that unlock at days 7, 14, 21, and 30, weekly habit audits, and the science behind why your previous programs failed." },
     old: ["I just need to find the right program.", "I don’t have the discipline others have.", "My body is working against me."],
     nw: ["Consistency beats intensity, always.", "Real health is built on foundations, not trends.", "I nourish my body. I do not punish it."],
@@ -141,7 +145,7 @@ const ARCH = {
     c: T.rec,
     id: "The woman who has stopped asking permission to take care of herself. She protects her energy, holds her boundaries, and leads from abundance rather than depletion.",
     now: "Running on empty and resentful about it. The person everyone leans on, who has not yet learned to say no. Chronically overextended.",
-    pattern: "Your primary pattern is nervous-system depletion through chronic overextension. The reason saying no feels physically dangerous has nothing to do with your personality. It is a fawn response encoded in your nervous system. You have been giving more than you receive for so long that your body treats self-preservation as a threat. The work is not learning to set boundaries intellectually. It is teaching your nervous system that holding a boundary will not result in abandonment.",
+    pattern: "Your answers fit a pattern of giving more than you get back. Saying no may feel harder than it should. It’s a pattern, not a personality flaw. This quiz is for self-awareness. It isn’t a diagnosis.",
     offer: { name: "Boundary Mastery Kit", desc: "AI-powered pattern analysis of your boundary journal and energy data, a 30-day boundary-escalation program (notice, small no’s, hard conversations, identity shift), pre-written scripts for work, family, partner, and friends, and the neuroscience of why no feels dangerous." },
     old: ["Putting myself first is selfish.", "If I say no, people will leave or be angry.", "I can handle it. I always do."],
     nw: ["Boundaries are freedom.", "I am no longer available for burnout.", "Choosing myself is not selfish. It is sovereign."],
@@ -361,7 +365,7 @@ export default function App() {
             display: "inline-flex", alignItems: "center", gap: 12,
           }}>
             <span style={{ width: 24, height: 1, background: T.warmBrown, opacity: 0.6 }} />
-            A nervous system assessment
+            A self-awareness quiz
           </p>
 
           <h1 style={{
@@ -380,7 +384,7 @@ export default function App() {
             marginTop: 18, fontSize: 15.5, lineHeight: 1.75, fontWeight: 300,
             color: T.ink60, maxWidth: 420, margin: "18px auto 0",
           }}>
-            Eight questions. No wrong answers. The truth about how your body responds to stress.
+            Eight questions. No wrong answers. See which stress pattern sounds most like you.
           </p>
         </div>
 
@@ -807,7 +811,7 @@ export default function App() {
               position: "absolute", top: 0, left: 0, width: 56, height: 2,
               background: a.c,
             }} />
-            <Eyebrow accent={a.c}>Your dysregulation pattern</Eyebrow>
+            <Eyebrow accent={a.c}>Your pattern</Eyebrow>
             <p style={{
               fontSize: 15.5, lineHeight: 1.85, fontWeight: 300,
               color: T.darkBrown,
@@ -855,18 +859,8 @@ export default function App() {
               <span style={{
                 fontFamily: H, fontSize: 38, fontWeight: 500,
                 color: T.cream, letterSpacing: "-0.02em",
-              }}>$47</span>
-              <span style={{
-                fontFamily: H, fontStyle: "italic", fontSize: 20,
-                color: T.taupe, textDecoration: "line-through",
-                textDecorationThickness: "1px",
               }}>$57</span>
             </div>
-
-            <p style={{
-              marginTop: 8, fontSize: 11.5, color: "rgba(247,245,242,0.55)",
-              letterSpacing: "0.06em", fontWeight: 300,
-            }}>Your first-visit discovery price.</p>
 
             <button
               type="button"
@@ -874,7 +868,7 @@ export default function App() {
               aria-label={`Claim your ${a.offer.name}`}
               onClick={() => {
                 trackCheckoutOpened(res);
-                const url = (a.shopifyUrl || "#") + "?discount=ARCHETYPE10";
+                const url = a.shopifyUrl || "#";
                 window.open(url, "_blank");
               }}
               style={{
@@ -1043,6 +1037,7 @@ export default function App() {
           </div>
 
           {/* ── ZONE 8 — Supplement + Content */}
+          {SHOW_BDYALIGN && (
           <section style={{
             animation: `up 700ms ${EASE_OUT_QUART} 420ms both`, marginBottom: 36,
           }}>
@@ -1050,7 +1045,7 @@ export default function App() {
             <p style={{
               fontSize: 14.5, lineHeight: 1.8, fontWeight: 300,
               color: T.darkBrown, maxWidth: "62ch",
-            }}>{a.supp}</p>
+            }}>{a.supp}*</p>
             {a.bdyalignUrl && (
               <a
                 href={a.bdyalignUrl}
@@ -1072,7 +1067,11 @@ export default function App() {
                 Shop {a.bdyalignProduct} on BdyAlign →
               </a>
             )}
+            <p style={{
+              marginTop: 18, fontSize: 12, lineHeight: 1.65, fontWeight: 400, color: T.ink60,
+            }}>*These statements have not been evaluated by the Food and Drug Administration. These products are not intended to diagnose, treat, cure, or prevent any disease.</p>
           </section>
+          )}
 
           <section style={{
             animation: `up 700ms ${EASE_OUT_QUART} 460ms both`,
