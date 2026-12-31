@@ -106,12 +106,13 @@ export default function App() {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState("");
   const { request: requestAiConsent, Modal: AiConsentModal } = useAiConsent({
-    consentKey: "larice_ai_consent_rooted",
+    consentKey: "larice_ai_consent_rooted_v2",
     appLabel: "Rooted Challenge",
     accent: B.accent, surface: B.bg, ink: B.tx, muted: B.txm, sand: B.accentL,
     heading: "Before we audit your foundations",
     paragraphs: [
-      "Your structured foundation data — dates, daily check-ins, short notes — will be sent to Anthropic for pattern analysis. Your email and identity stay on your device.",
+      "Your check-ins from the last 14 days you logged, including anything you wrote under \"What I noticed,\" will be sent to Anthropic for pattern analysis.",
+      "Your email goes to our server to confirm your purchase. It is not sent to Anthropic. If you typed a name or a private detail in an entry, it will be included, so edit it first if you would rather not send it.",
       "Anthropic does not train models on this data. They may retain it for up to 30 days for abuse monitoring. We're currently pursuing a Zero Data Retention agreement that would eliminate this 30-day window.",
     ],
     privacyUrl: "https://lovelarice.com/pages/apps-privacy-policy",
@@ -440,7 +441,7 @@ export default function App() {
           muted={B.txm}
           sand={B.accentL}
           keepKeys={["larice_rooted_kit_email", "larice_access_rooted-challenge"]}
-          wipeKeys={["larice_rooted_kit", "larice_rooted_kit_prior_themes", "larice_rooted_kit_last_insight", "larice_ai_consent_rooted"]}
+          wipeKeys={["larice_rooted_kit", "larice_rooted_kit_prior_themes", "larice_rooted_kit_last_insight", "larice_ai_consent_rooted", "larice_ai_consent_rooted_v2"]}
           wipeCategories={[
             { label: "Foundation tracking days and reflections", key: "larice_rooted_kit" },
             { label: "AI insight history (prior themes)", key: "larice_rooted_kit_prior_themes" },

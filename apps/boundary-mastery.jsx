@@ -77,12 +77,13 @@ export default function App() {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState("");
   const { request: requestAiConsent, Modal: AiConsentModal } = useAiConsent({
-    consentKey: "larice_ai_consent_boundary",
+    consentKey: "larice_ai_consent_boundary_v2",
     appLabel: "Boundary Mastery",
     accent: B.accent, surface: B.bg, ink: B.tx, muted: B.txm, sand: B.accentL,
     heading: "Before we read your boundary patterns",
     paragraphs: [
-      "Your structured boundary journal data — dates, energy ratings, short labels — will be sent to Anthropic for pattern analysis. Your email and identity stay on your device.",
+      "Your journal answers and energy ratings from the last 14 days you logged will be sent to Anthropic for pattern analysis.",
+      "Your email goes to our server to confirm your purchase. It is not sent to Anthropic. If you typed a name or a private detail in an entry, it will be included, so edit it first if you would rather not send it.",
       "Anthropic does not train models on this data. They may retain it for up to 30 days for abuse monitoring. We're currently pursuing a Zero Data Retention agreement that would eliminate this 30-day window.",
     ],
     privacyUrl: "https://lovelarice.com/pages/apps-privacy-policy",
@@ -455,7 +456,7 @@ export default function App() {
           muted={B.txm}
           sand={B.accentL}
           keepKeys={["larice_boundary_mastery_email", "larice_access_boundary-mastery"]}
-          wipeKeys={["larice_boundary_mastery", "larice_boundary_kit_prior_themes", "larice_boundary_kit_last_insight", "larice_ai_consent_boundary"]}
+          wipeKeys={["larice_boundary_mastery", "larice_boundary_kit_prior_themes", "larice_boundary_kit_last_insight", "larice_ai_consent_boundary", "larice_ai_consent_boundary_v2"]}
           wipeCategories={[
             { label: "Boundary journal entries and energy audits", key: "larice_boundary_mastery" },
             { label: "AI insight history (prior themes)", key: "larice_boundary_kit_prior_themes" },

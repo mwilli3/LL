@@ -126,12 +126,13 @@ export default function App() {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState("");
   const { request: requestAiConsent, Modal: AiConsentModal } = useAiConsent({
-    consentKey: "larice_ai_consent_regulation",
+    consentKey: "larice_ai_consent_regulation_v2",
     appLabel: "Regulation Mastery",
     accent: B.accent, surface: B.bg, ink: B.tx, muted: B.txm, sand: B.accentL,
     heading: "Before we analyze your regulation patterns",
     paragraphs: [
-      "Your structured tracking data — dates, ratings, short labels — will be sent to Anthropic for pattern analysis. Your email and identity stay on your device.",
+      "Your check-ins from the last 14 days you logged, including your ratings, stress cycle notes and journal entries, will be sent to Anthropic for pattern analysis.",
+      "Your email goes to our server to confirm your purchase. It is not sent to Anthropic. If you typed a name or a private detail in an entry, it will be included, so edit it first if you would rather not send it.",
       "Anthropic does not train models on this data. They may retain it for up to 30 days for abuse monitoring. We're currently pursuing a Zero Data Retention agreement that would eliminate this 30-day window.",
     ],
     privacyUrl: "https://lovelarice.com/pages/apps-privacy-policy",
@@ -563,7 +564,7 @@ export default function App() {
           muted={B.txm}
           sand={B.accentL}
           keepKeys={["larice_reg_mastery_email", "larice_access_regulation-mastery"]}
-          wipeKeys={["larice_reg_mastery", "larice_regulation_kit_prior_themes", "larice_regulation_kit_last_insight", "larice_ai_consent_regulation"]}
+          wipeKeys={["larice_reg_mastery", "larice_regulation_kit_prior_themes", "larice_regulation_kit_last_insight", "larice_ai_consent_regulation", "larice_ai_consent_regulation_v2"]}
           wipeCategories={[
             { label: "Regulation check-ins, WOT ratings, cycles, reflections", key: "larice_reg_mastery" },
             { label: "AI insight history (prior themes)", key: "larice_regulation_kit_prior_themes" },
