@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useDialog } from "./a11y.jsx";
 
 /**
  * DataControls — "Manage my data" footer + wipe modal.
@@ -39,6 +40,7 @@ export default function DataControls({
   sans = "'Outfit', system-ui, sans-serif",
 }) {
   const [open, setOpen] = useState(false);
+  const dialogRef = useDialog(open);
   const [confirmText, setConfirmText] = useState("");
   const [wiping, setWiping] = useState(false);
   const canConfirm = requireTypeToConfirm ? confirmText.trim() === "DELETE" : true;
@@ -88,7 +90,7 @@ export default function DataControls({
     textDecoration: "underline",
     textDecorationThickness: 1,
     textUnderlineOffset: 4,
-    opacity: 0.75,
+    opacity: 1,
   };
 
   return (
@@ -96,7 +98,7 @@ export default function DataControls({
       <div style={{ display: "flex", justifyContent: "center", marginTop: 40, marginBottom: 32 }}>
         <button onClick={() => setOpen(true)} style={linkStyle}
           onMouseEnter={(e) => { e.currentTarget.style.opacity = "1"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.opacity = "0.75"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.opacity = "1"; }}
         >
           Manage my data
         </button>
@@ -121,7 +123,9 @@ export default function DataControls({
             }}
           >
             <motion.div
-              onClick={(e) => e.stopPropagation()}
+              ref={dialogRef}
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
               initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
@@ -185,11 +189,12 @@ export default function DataControls({
 
               {requireTypeToConfirm && (
                 <div style={{ marginBottom: 18 }}>
-                  <label style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".12em",
+                  <label htmlFor="wipe-confirm" style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".12em",
                     textTransform: "uppercase", color: muted, display: "block", marginBottom: 8 }}>
                     Type <span style={{ color: accent }}>DELETE</span> to confirm
                   </label>
                   <input
+                    id="wipe-confirm"
                     type="text"
                     value={confirmText}
                     onChange={(e) => setConfirmText(e.target.value)}
@@ -222,7 +227,7 @@ export default function DataControls({
                   disabled={!canConfirm || wiping}
                   style={{
                     padding: "10px 22px", fontSize: 13, fontWeight: 600, fontFamily: sans,
-                    color: "#fff", background: canConfirm ? accent : "#bcb4ad",
+                    color: "#fff", background: canConfirm ? accent : "#6B5B52",
                     border: "none", borderRadius: 6,
                     cursor: canConfirm && !wiping ? "pointer" : "default",
                     letterSpacing: ".04em",

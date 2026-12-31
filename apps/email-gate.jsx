@@ -13,7 +13,7 @@ import { subscribe } from "./subscribe.js";
  */
 
 const B = {
-  bg: "#FAF6F2", tx: "#3A2018", txm: "#6B5B52", txl: "#A69890",
+  bg: "#FAF6F2", tx: "#3A2018", txm: "#6B5B52", txl: "#766459", ln: "#8C7766",
   wh: "#FFFFFF", pri: "#A84A30",
 };
 const F = "'Outfit', sans-serif";
@@ -54,24 +54,25 @@ export default function EmailGate({ listId, source, accent = "#3A2018", title, s
           <h1 style={{fontFamily:H,fontSize:"clamp(34px,9vw,46px)",fontWeight:600,lineHeight:1,letterSpacing:-.5,marginBottom:14}}>{title}</h1>
           <p style={{fontSize:14,color:B.txm,lineHeight:1.7,maxWidth:360,margin:"0 auto"}}>{subtitle}</p>
         </div>
-        <div style={{background:B.wh,padding:"28px 24px",borderRadius:12,border:`1px solid ${accent}20`}}>
-          <input type="email" value={email}
+        <form noValidate onSubmit={ev => { ev.preventDefault(); submit(); }} style={{background:B.wh,padding:"28px 24px",borderRadius:12,border:`1px solid ${accent}20`}}>
+          <label htmlFor="gate-email" style={{display:"block",fontSize:13,fontWeight:600,color:B.txm}}>Email address</label>
+          <input id="gate-email" name="email" type="email" autoComplete="email" inputMode="email" required
+            aria-invalid={!!err} aria-describedby={err ? "gate-err" : undefined} value={email}
             onChange={ev => { setEmail(ev.target.value); setErr(""); }}
-            onKeyDown={ev => ev.key === "Enter" && submit()}
             placeholder="you@email.com"
-            style={{width:"100%",padding:"14px 0 12px",fontSize:16,fontFamily:F,border:"none",borderBottom:`2px solid ${err?B.pri:B.txl+"50"}`,background:"transparent",color:B.tx,outline:"none",boxSizing:"border-box"}}
+            style={{width:"100%",padding:"14px 0 12px",fontSize:16,fontFamily:F,border:"none",borderBottom:`2px solid ${err?B.pri:B.ln}`,background:"transparent",color:B.tx,outline:"none",boxSizing:"border-box"}}
             onFocus={ev => { if (!err) ev.target.style.borderBottomColor = accent; }}
-            onBlur={ev => { if (!err) ev.target.style.borderBottomColor = B.txl + "50"; }}
+            onBlur={ev => { if (!err) ev.target.style.borderBottomColor = B.ln; }}
           />
-          {err && <p style={{fontSize:12,color:B.pri,marginTop:8,fontWeight:500,lineHeight:1.5}}>{err}</p>}
-          <button onClick={submit} disabled={loading}
+          {err && <p id="gate-err" role="alert" style={{fontSize:12,color:B.pri,marginTop:8,fontWeight:500,lineHeight:1.5}}>{err}</p>}
+          <button type="submit" disabled={loading}
             style={{width:"100%",marginTop:22,padding:"15px 0",fontSize:14,fontWeight:600,fontFamily:F,color:B.wh,background:loading?B.txl:accent,border:"none",borderRadius:8,cursor:loading?"default":"pointer",letterSpacing:1,textTransform:"uppercase",transition:"background .2s"}}>
             {loading ? "Subscribing…" : "Continue"}
           </button>
           <p style={{fontSize:11,color:B.txl,marginTop:14,textAlign:"center",lineHeight:1.5}}>
             Unsubscribe anytime. We never share your email.
           </p>
-        </div>
+        </form>
       </div>
     </div>
   );

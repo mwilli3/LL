@@ -5,7 +5,7 @@ import App from "../../apps/foundation-tracker.jsx";
 
 const LIST_ID = "XTdxVY"; // ROOTED Keyword list
 const SOURCE  = "rooted";
-const ACCENT  = "#5A7F3C"; // Rooted green
+const ACCENT  = "#4B6B31"; // Rooted green
 
 function Wrapper() {
   const [open, setOpen] = useState(() => hasEmail(SOURCE));

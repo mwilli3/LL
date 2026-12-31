@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useDialog } from "./a11y.jsx";
 
 /**
  * useAiConsent — first-click consent gate for AI analysis features.
@@ -38,6 +39,7 @@ export function useAiConsent({
   privacyUrl = "/privacy",
 }) {
   const [open, setOpen] = useState(false);
+  const dialogRef = useDialog(open);
   const [pendingFn, setPendingFn] = useState(null);
 
   const hasConsent = () => {
@@ -92,6 +94,8 @@ export function useAiConsent({
           }}
         >
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
             initial={{ opacity: 0, scale: 0.96, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}

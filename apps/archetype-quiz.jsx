@@ -5,6 +5,7 @@ import {
   trackBdyAlignClicked, trackSignupSaved, trackSignupFailed,
 } from "./analytics.js";
 import { subscribe } from "./subscribe.js";
+import { scrollToTop, useViewFocus } from "./a11y.jsx";
 
 /* ─────────────────────────────────────────────────────────────
    LoveLarice Archetype Quiz
@@ -33,6 +34,10 @@ const T = {
   // Archetype accents (mirrored from the home page archetype cards)
   reg:  "#2C6E6A",
   root: "#5A7F3C",
+
+  // Text-safe shades (4.5:1 or better on cream, beige and white)
+  brownText: "#805B45",
+  rootText:  "#4B6B31",
   rec:  "#8B3A4A",
 
   // Cross-brand commerce accent — per DESIGN.md, BdyAlign modules use Clay,
@@ -124,7 +129,7 @@ const ARCH = {
   },
   root: {
     name: "The Rooted One", italic: "Rooted One", pillar: "Rooted Wellness",
-    c: T.root,
+    c: T.rootText,
     id: "The woman who builds health that lasts. She is not chasing the next program; she is cultivating it. Slowly, deliberately, with evidence at her back.",
     now: "Frustrated and defeated by wellness culture. Significant money and energy spent on programs that promised results and delivered nothing lasting.",
     pattern: "Your answers fit a start-stop pattern. You begin strong, then something disrupts the rhythm and the routine falls away. It’s a pattern, not a discipline failure. This quiz is for self-awareness. It isn’t a diagnosis.",
@@ -233,7 +238,8 @@ export default function App() {
     });
   }, []);
 
-  useEffect(() => { ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [v, qi]);
+  useEffect(() => { scrollToTop(ref); }, [v, qi]);
+  useViewFocus(ref, v, qi);
 
   useEffect(() => {
     if (v === "result" && res) trackResultsViewed(res);
@@ -326,7 +332,7 @@ export default function App() {
         }} />
         <p style={{
           fontFamily: H, fontStyle: "italic", fontSize: 18,
-          color: T.warmBrown, fontWeight: 500, animation: "fade .6s ease both",
+          color: T.brownText, fontWeight: 500, animation: "fade .6s ease both",
         }}>Reading your pattern</p>
       </div>
     </div>
@@ -339,7 +345,7 @@ export default function App() {
     <div style={page}>
       <style>{`
         @keyframes up { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
-        input::placeholder { color: ${T.ink40} }
+        input::placeholder { color: ${T.ink60} }
         .ll-cta { position: relative; overflow: hidden; isolation: isolate; }
         .ll-cta::before {
           content: ""; position: absolute; inset: 0; background: ${T.darkBrown};
@@ -357,7 +363,7 @@ export default function App() {
 
           <p style={{
             marginTop: 36, fontFamily: F, fontSize: 11, fontWeight: 500,
-            letterSpacing: "0.32em", textTransform: "uppercase", color: T.warmBrown,
+            letterSpacing: "0.32em", textTransform: "uppercase", color: T.brownText,
             display: "inline-flex", alignItems: "center", gap: 12,
           }}>
             <span style={{ width: 24, height: 1, background: T.warmBrown, opacity: 0.6 }} />
@@ -371,7 +377,7 @@ export default function App() {
             letterSpacing: "-0.018em",
           }}>
             Which Wellness <em style={{
-              fontStyle: "italic", fontWeight: 500, color: T.warmBrown,
+              fontStyle: "italic", fontWeight: 500, color: T.brownText,
               letterSpacing: "-0.014em"
             }}>Archetype</em> are you?
           </h1>
@@ -397,7 +403,7 @@ export default function App() {
               padding: "16px 0",
               fontFamily: F, fontSize: 12, fontWeight: 500,
               letterSpacing: "0.22em", textTransform: "uppercase",
-              color: T.cream, background: T.warmBrown,
+              color: T.cream, background: T.brownText,
               border: "none", cursor: "pointer",
               transition: `transform 220ms ${EASE_OUT_QUART}, box-shadow 220ms ${EASE_OUT_QUART}`,
             }}>
@@ -429,8 +435,8 @@ export default function App() {
           </div>
           <p style={{
             marginTop: 22, fontFamily: H, fontStyle: "italic",
-            fontSize: 15, color: T.taupe, fontWeight: 400,
-          }}>Eight questions, about three minutes.</p>
+            fontSize: 15, color: T.ink60, fontWeight: 400,
+          }}>Eight questions, about three minutes. Choosing an answer takes you to the next one.</p>
         </div>
       </div>
     </div>
@@ -465,7 +471,7 @@ export default function App() {
           .ll-opt-mark {
             position: absolute; top: 18px; right: 22px;
             font-family: ${H}; font-style: italic; font-size: 12.5;
-            color: ${T.taupe}; letter-spacing: 0.08em;
+            color: ${T.ink60}; letter-spacing: 0.08em;
           }
         `}</style>
 
@@ -482,18 +488,18 @@ export default function App() {
             <span style={{
               fontFamily: F, fontSize: 10.5, fontWeight: 500,
               letterSpacing: "0.28em", textTransform: "uppercase",
-              color: T.warmBrown,
+              color: T.brownText,
             }}>
               <span style={{ display: "inline-block", width: 24, height: 1, background: T.warmBrown, opacity: 0.6, marginRight: 10, transform: "translateY(-3px)" }} />
               Question
             </span>
             <span style={{
               fontFamily: H, fontStyle: "italic", fontSize: 18,
-              color: T.warmBrown, fontWeight: 500,
+              color: T.brownText, fontWeight: 500,
             }}>
               {String(qi + 1).padStart(2, "0")}
-              <span style={{ color: T.taupe, margin: "0 6px" }}>/</span>
-              <span style={{ color: T.taupe }}>08</span>
+              <span style={{ color: T.ink60, margin: "0 6px" }}>/</span>
+              <span style={{ color: T.ink60 }}>08</span>
             </span>
           </div>
 
@@ -513,24 +519,21 @@ export default function App() {
 
           <div
             key={qi}
-            aria-live="polite"
-            aria-atomic="true"
             style={{ animation: `slide 380ms ${EASE_OUT_QUART}` }}>
             <h2 id={`ll-q-${qi}`} style={{
               fontFamily: H, fontSize: "clamp(1.55rem, 4.5vw, 1.95rem)",
               fontWeight: 400, lineHeight: 1.25, letterSpacing: "-0.012em",
               color: T.nearBlack, marginBottom: 32, textWrap: "balance",
-            }}>{q.q}</h2>
+            }}><span className="sr-only">Question {qi + 1} of 8. </span>{q.q}</h2>
 
-            <div role="radiogroup" aria-labelledby={`ll-q-${qi}`} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div role="group" aria-labelledby={`ll-q-${qi}`} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {q.a.map((opt, i) => {
                 const sel = ans[qi] === opt.k;
                 return (
                   <button
                     key={i}
                     type="button"
-                    role="radio"
-                    aria-checked={sel}
+                    aria-pressed={sel}
                     className="ll-opt"
                     data-sel={sel ? "1" : "0"}
                     onClick={() => pick(opt.k)}
@@ -553,7 +556,7 @@ export default function App() {
                 cursor: "pointer", padding: "8px 0",
                 transition: `color 220ms ${EASE_OUT_QUART}`,
               }}
-              onMouseEnter={e => e.currentTarget.style.color = T.warmBrown}
+              onMouseEnter={e => e.currentTarget.style.color = T.brownText}
               onMouseLeave={e => e.currentTarget.style.color = T.ink60}>
               ← Previous question
             </button>
@@ -572,7 +575,7 @@ export default function App() {
       <div style={page}>
         <style>{`
           @keyframes up { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
-          input::placeholder { color: ${T.ink40} }
+          input::placeholder { color: ${T.ink60} }
           .ll-cta { position: relative; overflow: hidden; isolation: isolate; }
           .ll-cta::before {
             content: ""; position: absolute; inset: 0; background: ${T.darkBrown};
@@ -624,7 +627,7 @@ export default function App() {
             <label htmlFor="ll-email" style={{
               display: "block", fontFamily: F, fontSize: 10.5, fontWeight: 500,
               letterSpacing: "0.28em", textTransform: "uppercase",
-              color: T.warmBrown, marginBottom: 10,
+              color: T.brownText, marginBottom: 10,
             }}>Email address</label>
 
             <input
@@ -634,7 +637,6 @@ export default function App() {
               autoComplete="email"
               inputMode="email"
               spellCheck="false"
-              autoFocus
               aria-invalid={!!err}
               aria-describedby={err ? "ll-email-err" : "ll-email-help"}
               required
@@ -644,18 +646,18 @@ export default function App() {
               style={{
                 width: "100%", padding: "12px 0",
                 fontSize: 16, fontFamily: F, fontWeight: 300,
-                border: "none", borderBottom: `1px solid ${err ? T.rec : T.ink40}`,
+                border: "none", borderBottom: `1px solid ${err ? T.rec : "#8C7766"}`,
                 background: "transparent", color: T.ink, outline: "none",
                 boxSizing: "border-box",
                 transition: `border-color 220ms ${EASE_OUT_QUART}`,
               }}
               onFocus={e => { if (!err) e.target.style.borderBottomColor = T.warmBrown; }}
-              onBlur={e => { if (!err) e.target.style.borderBottomColor = T.ink40; }}
+              onBlur={e => { if (!err) e.target.style.borderBottomColor = "#8C7766"; }}
             />
 
             {err && <p id="ll-email-err" role="alert" style={{ fontSize: 12, color: T.rec, marginTop: 10, fontWeight: 500 }}>{err}</p>}
 
-            <p id="ll-email-help" style={{ fontSize: 12, color: T.ink40, marginTop: 12, lineHeight: 1.65 }}>
+            <p id="ll-email-help" style={{ fontSize: 12, color: T.ink60, marginTop: 12, lineHeight: 1.65 }}>
               Your archetype profile and matched guide will be delivered here.
             </p>
 
@@ -690,7 +692,7 @@ export default function App() {
         display: "inline-flex", alignItems: "center", gap: 12,
         fontFamily: F, fontSize: 10.5, fontWeight: 500,
         letterSpacing: "0.28em", textTransform: "uppercase",
-        color: accent || T.warmBrown, marginBottom: 14,
+        color: accent || T.brownText, marginBottom: 14,
       }}>
         <span style={{ display: "inline-block", width: 22, height: 1, background: accent || T.warmBrown, opacity: 0.6 }} />
         {children}
@@ -836,11 +838,11 @@ export default function App() {
               color: T.gold, marginBottom: 10,
             }}>Built for the {a.italic}</p>
 
-            <h3 style={{
+            <h2 style={{
               fontFamily: H, fontSize: "clamp(1.7rem, 4.8vw, 2.1rem)",
               fontWeight: 400, lineHeight: 1.15, letterSpacing: "-0.012em",
               color: T.cream, marginBottom: 16,
-            }}>{a.offer.name}</h3>
+            }}>{a.offer.name}</h2>
 
             <p style={{
               fontSize: 14, lineHeight: 1.75, fontWeight: 300,
@@ -861,7 +863,7 @@ export default function App() {
             <button
               type="button"
               className="ll-cta-light"
-              aria-label={`Claim your ${a.offer.name}`}
+              aria-label={`Claim your kit: ${a.offer.name} (opens in a new tab)`}
               onClick={() => {
                 trackCheckoutOpened(res);
                 const url = a.shopifyUrl || "#";
@@ -909,13 +911,13 @@ export default function App() {
             <button
               type="button"
               aria-expanded={false}
-              onClick={() => { setExpanded(true); trackProfileExpanded(res); }}
+              onClick={() => { setExpanded(true); trackProfileExpanded(res); setTimeout(() => document.getElementById("ll-profile")?.focus(), 0); }}
               style={{
                 display: "block", width: "100%", marginBottom: 8, padding: "16px 0",
                 fontFamily: F, fontSize: 11.5, fontWeight: 500,
                 letterSpacing: "0.22em", textTransform: "uppercase",
                 color: a.c, background: "transparent",
-                border: `1px solid ${a.c}40`, cursor: "pointer",
+                border: `1px solid ${a.c}`, cursor: "pointer",
                 transition: `background 220ms ${EASE_OUT_QUART}, border-color 220ms ${EASE_OUT_QUART}`,
               }}
               onMouseEnter={e => { e.currentTarget.style.background = a.c + "0d"; e.currentTarget.style.borderColor = a.c + "80"; }}
@@ -925,7 +927,7 @@ export default function App() {
           )}
 
           {expanded && (
-          <div style={{ animation: `up 600ms ${EASE_OUT_QUART} both` }}>
+          <div id="ll-profile" tabIndex={-1} role="region" aria-label="Your full profile" style={{ animation: `up 600ms ${EASE_OUT_QUART} both` }}>
 
           {/* ── ZONE 5 — Beliefs (paired, varied) */}
           <div style={{ animation: `up 700ms ${EASE_OUT_QUART} 60ms both`, marginBottom: 44 }}>
@@ -936,7 +938,7 @@ export default function App() {
                   <p key={i} style={{
                     fontFamily: H, fontStyle: "italic",
                     fontSize: "clamp(1.05rem, 2.6vw, 1.18rem)", lineHeight: 1.55,
-                    color: T.ink40, fontWeight: 400,
+                    color: T.ink60, fontWeight: 400,
                     textDecoration: "line-through", textDecorationColor: T.taupe + "80",
                     textDecorationThickness: "1px", textUnderlineOffset: "4px",
                   }}>{b}</p>
@@ -1110,7 +1112,7 @@ export default function App() {
                 color: T.darkBrown, fontWeight: 400, lineHeight: 1.6,
               }}>
                 {signup === "saved" && <>Your welcome sequence is on its way to <span style={{
-                  fontStyle: "normal", fontWeight: 500, color: T.warmBrown,
+                  fontStyle: "normal", fontWeight: 500, color: T.brownText,
                 }}>{email}</span></>}
                 {signup === "saving" && "Saving your email…"}
                 {signup === "failed" && "We couldn’t save your email, so your welcome emails won’t arrive yet."}
@@ -1133,7 +1135,7 @@ export default function App() {
             <p style={{
               fontFamily: F, fontSize: 10.5, fontWeight: 500,
               letterSpacing: "0.32em", textTransform: "uppercase",
-              color: T.taupe,
+              color: T.ink60,
             }}>@lovelarice</p>
           </div>
         </div>
